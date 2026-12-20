@@ -17,8 +17,8 @@
 /* The parchment stays its full layout height; only its visible edge moves. */
 .js .scroll-shell:not(.show){opacity:1;transform:none}
 .scroll-shell.scroll-driven{transition:none}
-.scroll-shell.scroll-driven .scroll-sheet{clip-path:inset(0 0 var(--rolled-length,0px) 0)}
-.scroll-shell.scroll-driven .bottom-roller{transform:translateY(calc(-1 * var(--rolled-length,0px)));transition:none}
+.scroll-shell.scroll-driven .scroll-sheet{clip-path:inset(0 0 var(--rolled-length,0px) 0);transition:clip-path 100ms linear}
+.scroll-shell.scroll-driven .bottom-roller{transform:translateY(calc(-1 * var(--rolled-length,0px)));transition:transform 100ms linear}
 html[lang=ne] .scroll-name{font:600 clamp(2rem,6.5vw,3.2rem)/1.35 var(--ne)}html[lang=ne] .scroll-and{font:500 1.15rem var(--ne)}html[lang=ne] .scroll-family{font-size:1.05rem}html[lang=ne] .scroll-parent,html[lang=ne] .scroll-message{font-style:normal}
 @media(max-width:580px){.scroll-section{padding:48px 18px 56px}.scroll-heading{margin-bottom:26px}.scroll-shell{padding:0 12px}.scroll-sheet{padding:28px 22px}.scroll-frame{inset:9px}.scroll-frame:before{inset:4px}.scroll-frame:after{inset:7px}.scroll-roller{height:25px;margin:0 -9px}.scroll-roller:before,.scroll-roller:after{height:33px;width:19px;top:-4px}.scroll-roller:before{left:-7px}.scroll-roller:after{right:-7px}.scroll-prayer{font-size:.85rem}.scroll-intro{font-size:1.08rem}.scroll-family{font-size:1.1rem}.scroll-date{font-size:1.1rem}.scroll-name{font-size:2.7rem}.scroll-message{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){.js .scroll-shell .scroll-sheet{clip-path:inset(0)!important}.js .scroll-shell .bottom-roller{opacity:1!important;transform:none!important}}
@@ -69,3 +69,12 @@ html[lang=ne] .scroll-name{font:600 clamp(2rem,6.5vw,3.2rem)/1.35 var(--ne)}html
 .gallery-controls{margin-top:15px}.gallery-controls button:disabled{opacity:.4;cursor:default}
 .gallery-hint{font-size:.95rem;color:#e0bd80;margin-top:4px}
 @media(max-width:580px){.memory-track .memory-photo{height:clamp(240px,62svh,470px);padding:3px}}
+
+/* The moving leading edge looks like paper curled around a wooden dowel. */
+.scroll-section{padding-block:clamp(68px,9vh,108px) clamp(80px,12vh,124px)}
+.scroll-heading{margin-bottom:clamp(36px,6vh,58px)}
+.scroll-roller.bottom-roller{box-shadow:0 7px 12px #260c0f85,inset 0 0 0 1px #dfbe77}
+.scroll-roller.bottom-roller span{height:88%;border-radius:4px;background:linear-gradient(180deg,#b18a52 0%,#f9e5b7 21%,#f0d49b 41%,#b78343 76%,#70451e 100%);box-shadow:inset 0 2px 2px #fff4d780,inset 0 -3px 5px #62351184;position:relative}
+.scroll-roller.bottom-roller span:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(4deg,#5a351b0a 0px,#5a351b0a 1px,transparent 1px,transparent 4px);border-radius:inherit;pointer-events:none}
+@media(max-width:580px){.scroll-section{padding:58px 20px 78px}.scroll-heading{margin-bottom:36px}}
+@media(prefers-reduced-motion:reduce){.scroll-shell.scroll-driven .scroll-sheet,.scroll-shell.scroll-driven .bottom-roller{transition:none!important}}
