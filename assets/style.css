@@ -45,3 +45,16 @@ html[lang=ne] .scroll-name{font:600 clamp(2rem,6.5vw,3.2rem)/1.35 var(--ne)}html
 .memory-controls button{width:44px;height:44px;border-radius:50%;border:1px solid #d8b678;color:#f7e1b8;background:transparent;font-size:1.7rem;line-height:1}
 .memory-controls span{min-width:50px;font-size:1rem}
 @media(max-width:580px){.couple-section .portrait{width:142px}.couple-section .couple{grid-template-columns:1fr auto 1fr;gap:7px}.couple-section .person h3{font-size:1.3rem}.couple-section .portrait{width:clamp(85px,27vw,132px)}.couple-section .amp{font-size:1.65rem}.couple-section .paper{padding-inline:14px}.memory-grid{gap:10px;padding:0 2px}.memory-photo{padding:3px}.memories-section{padding:45px 12px 52px}.memory-dialog{padding-inline:6px}}
+
+/* Extra scroll travel keeps the lower roller on-screen as it unrolls. */
+@supports(overflow:clip){
+  body{overflow-x:clip}
+  .scroll-section{overflow:clip}
+  .scroll-track.scroll-unroll{position:relative;padding-bottom:var(--extra-scroll,0px)}
+  .scroll-track.scroll-unroll .scroll-shell{position:sticky;top:var(--sticky-top,0px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .scroll-track.scroll-unroll{padding-bottom:0}
+  .scroll-track.scroll-unroll .scroll-shell{position:relative;top:auto}
+}
+.music-toggle[aria-pressed=true]{background:#78263b}

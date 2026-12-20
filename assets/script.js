@@ -7,13 +7,24 @@ const events=[
 function renderEvent(){const ev=events[page],v=ev[lang];for(const [id,key] of Object.entries({eventDay:'day',eventTitle:'title',eventBS:'bs',eventTime:'time',eventVenue:'venue'}))$(id).textContent=v[key];$('eventSymbol').textContent=ev.symbol;$('eventMap').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ev.query);$('pageCount').textContent=lang==='en'?v.label+' · '+(page+1)+' of 2':v.label+' · '+(page+1)+'/2';['weddingTab','receptionTab'].forEach((id,i)=>{$(id).classList.toggle('active',i===page);$(id).setAttribute('aria-selected',String(i===page));});$('prev').disabled=page===0;$('next').disabled=page===1;}
 function setLang(value){lang=value;document.documentElement.lang=value;document.querySelectorAll('[data-en][data-ne]').forEach(el=>el.textContent=el.dataset[value]);['en','ne'].forEach(v=>{$(v).classList.toggle('active',v===value);$(v).setAttribute('aria-pressed',String(v===value));});renderEvent();}
 $('en').onclick=()=>setLang('en');$('ne').onclick=()=>setLang('ne');$('weddingTab').onclick=()=>{page=0;renderEvent();};$('receptionTab').onclick=()=>{page=1;renderEvent();};$('prev').onclick=()=>{page=0;renderEvent();};$('next').onclick=()=>{page=1;renderEvent();};
-function openLetter(){if($('intro').classList.contains('unsealing'))return;$('intro').classList.add('unsealing');setTimeout(()=>{$('intro').classList.add('opened');$('intro').setAttribute('aria-hidden','true');$('intro').inert=true;document.querySelector('.monogram').focus({preventScroll:true});},800);}
+function openLetter(){if($('intro').classList.contains('unsealing'))return;startMusic();$('intro').classList.add('unsealing');setTimeout(()=>{$('intro').classList.add('opened');$('intro').setAttribute('aria-hidden','true');$('intro').inert=true;document.querySelector('.monogram').focus({preventScroll:true});},800);}
 $('open').onclick=openLetter;$('openText').onclick=openLetter;
 const target=Date.parse('2027-01-15T12:00:00+05:45');function tick(){let x=Math.max(0,Math.floor((target-Date.now())/1000));for(const [id,n] of [['days',Math.floor(x/86400)],['hours',Math.floor(x/3600)%24],['minutes',Math.floor(x/60)%60],['seconds',x%60]])$(id).textContent=String(n).padStart(2,'0');}tick();setInterval(tick,1000);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<18;i++){const p=document.createElement('span');p.className='petal';p.style.left=(Math.random()*100)+'%';p.style.animationDuration=(9+Math.random()*12)+'s';p.style.animationDelay=(-Math.random()*20)+'s';$('petals').append(p);}}
 if('IntersectionObserver' in window){document.documentElement.classList.add('js');const obs=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('show');obs.unobserve(entry.target);}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));}
-function setMusic(open){$('musicPanel').hidden=!open;$('musicToggle').setAttribute('aria-expanded',String(open));if(open){const iframe=document.createElement('iframe');iframe.src='https://www.youtube-nocookie.com/embed/3qpxJEp4Ec4?autoplay=1&playsinline=1';iframe.title='Kudmayi (Film Version) – Saregama Music';iframe.allow='autoplay; encrypted-media; picture-in-picture';iframe.allowFullscreen=true;$('player').replaceChildren(iframe);}else $('player').replaceChildren();}
-$('musicToggle').onclick=()=>setMusic($('musicPanel').hidden);$('musicClose').onclick=()=>setMusic(false);
+const weddingMusic=$('weddingMusic');
+weddingMusic.volume=.7;
+function updateMusicState(){
+  const playing=!weddingMusic.paused;
+  const label=$('musicLabel');
+  label.dataset.en=playing?'Pause music':'Play music';
+  label.dataset.ne=playing?'सङ्गीत रोक्नुहोस्':'सङ्गीत बजाउनुहोस्';
+  label.textContent=label.dataset[lang];
+  $('musicToggle').setAttribute('aria-pressed',String(playing));
+}
+function startMusic(){weddingMusic.play().catch(updateMusicState);}
+$('musicToggle').onclick=()=>{if(weddingMusic.paused)startMusic();else weddingMusic.pause();};
+['play','pause','ended','error'].forEach(name=>weddingMusic.addEventListener(name,updateMusicState));
 $('share').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Dabit weds Dikshya',text:'Join us in celebrating our wedding, January 15–16, 2027.',url:location.href});}else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);$('shareStatus').textContent=lang==='en'?'Invitation link copied.':'निमन्त्रणा लिंक प्रतिलिपि भयो।';}else{$('shareStatus').textContent=location.href;}}catch(e){if(e.name!=='AbortError')$('shareStatus').textContent=location.href;}};
 renderEvent();
 /* Open the unaltered, full photo in a keyboard-accessible gallery. */
@@ -28,21 +39,32 @@ memoryDialog.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){even
 memoryDialog.addEventListener('click',event=>{if(event.target===memoryDialog){const bounds=memoryDialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)memoryDialog.close();}});
 
 
-/* Unroll the parchment at the visitor's own pace, using the viewport as the moving edge. */
+/* The paper reveals across a longer scroll range. The sticky track keeps the lower edge visible until fully open. */
 (function initParchment(){
-  const shell=document.querySelector('.scroll-shell');
-  if(!shell)return;
+  const track=document.querySelector('.scroll-track');
+  if(!track)return;
+  const shell=track.querySelector('.scroll-shell');
   const sheet=shell.querySelector('.scroll-sheet');
+  const upper=shell.querySelector('.top-roller');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let pending=false;
   function draw(){
     pending=false;
-    if(reduced.matches){shell.classList.remove('scroll-driven');return;}
-    const bounds=sheet.getBoundingClientRect();
+    if(reduced.matches){
+      track.classList.remove('scroll-unroll');
+      shell.classList.remove('scroll-driven');return;
+    }
     const viewport=window.innerHeight;
-    const revealed=Math.max(0,Math.min(bounds.height,viewport*.82-bounds.top));
-    const rolled=Math.max(0,bounds.height-revealed);
-    shell.style.setProperty('--rolled-length',rolled.toFixed(2)+'px');
+    const height=sheet.offsetHeight;
+    const shellHeight=shell.offsetHeight;
+    const extra=Math.min(height*.58,viewport*.46);
+    const edge=viewport*.82;
+    const traveled=edge-track.getBoundingClientRect().top-upper.offsetHeight;
+    const revealed=height*Math.max(0,Math.min(1,traveled/(height+extra)));
+    track.style.setProperty('--extra-scroll',extra.toFixed(2)+'px');
+    track.style.setProperty('--sticky-top',Math.min(18,edge-shellHeight).toFixed(2)+'px');
+    shell.style.setProperty('--rolled-length',Math.max(0,height-revealed).toFixed(2)+'px');
+    track.classList.add('scroll-unroll');
     shell.classList.add('scroll-driven');
   }
   function schedule(){if(!pending){pending=true;requestAnimationFrame(draw);}}
