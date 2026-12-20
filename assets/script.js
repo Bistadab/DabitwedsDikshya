@@ -26,3 +26,31 @@ $('memoryClose').onclick=()=>memoryDialog.close();
 $('memoryPrev').onclick=()=>showMemory(memoryIndex-1);$('memoryNext').onclick=()=>showMemory(memoryIndex+1);
 memoryDialog.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();showMemory(memoryIndex-1);}if(event.key==='ArrowRight'){event.preventDefault();showMemory(memoryIndex+1);}});
 memoryDialog.addEventListener('click',event=>{if(event.target===memoryDialog){const bounds=memoryDialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)memoryDialog.close();}});
+
+
+/* Unroll the parchment at the visitor's own pace, using the viewport as the moving edge. */
+(function initParchment(){
+  const shell=document.querySelector('.scroll-shell');
+  if(!shell)return;
+  const sheet=shell.querySelector('.scroll-sheet');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let pending=false;
+  function draw(){
+    pending=false;
+    if(reduced.matches){shell.classList.remove('scroll-driven');return;}
+    const bounds=sheet.getBoundingClientRect();
+    const viewport=window.innerHeight;
+    const revealed=Math.max(0,Math.min(bounds.height,viewport*.82-bounds.top));
+    const rolled=Math.max(0,bounds.height-revealed);
+    shell.style.setProperty('--rolled-length',rolled.toFixed(2)+'px');
+    shell.classList.add('scroll-driven');
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(draw);}}
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('pageshow',schedule);
+  if(reduced.addEventListener)reduced.addEventListener('change',schedule);
+  if('ResizeObserver' in window)new ResizeObserver(schedule).observe(sheet);
+  if(document.fonts)document.fonts.ready.then(schedule);
+  draw();
+})();
