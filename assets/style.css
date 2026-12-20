@@ -50,8 +50,8 @@ html[lang=ne] .scroll-name{font:600 clamp(2rem,6.5vw,3.2rem)/1.35 var(--ne)}html
 @supports(overflow:clip){
   body{overflow-x:clip}
   .scroll-section{overflow:clip}
-  .scroll-track.scroll-unroll{position:relative;padding-bottom:var(--extra-scroll,0px)}
-  .scroll-track.scroll-unroll .scroll-shell{position:sticky;top:var(--sticky-top,0px)}
+  .scroll-track.scroll-unroll.scroll-fit{position:relative;padding-bottom:var(--extra-scroll,0px)}
+  .scroll-track.scroll-unroll.scroll-fit .scroll-shell{position:sticky;top:var(--sticky-top,0px)}
 }
 @media(prefers-reduced-motion:reduce){
   .scroll-track.scroll-unroll{padding-bottom:0}

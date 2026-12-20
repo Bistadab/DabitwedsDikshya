@@ -39,7 +39,7 @@ memoryDialog.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){even
 memoryDialog.addEventListener('click',event=>{if(event.target===memoryDialog){const bounds=memoryDialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)memoryDialog.close();}});
 
 
-/* The paper reveals across a longer scroll range. The sticky track keeps the lower edge visible until fully open. */
+/* Scroll-linked parchment. Only pin the card when the entire card fits in the viewport. */
 (function initParchment(){
   const track=document.querySelector('.scroll-track');
   if(!track)return;
@@ -47,25 +47,36 @@ memoryDialog.addEventListener('click',event=>{if(event.target===memoryDialog){co
   const sheet=shell.querySelector('.scroll-sheet');
   const upper=shell.querySelector('.top-roller');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let pending=false;
+  const supportsPin=typeof CSS!=='undefined'&&CSS.supports('overflow','clip');
+  let pending=false,fullyOpened=false;
   function draw(){
     pending=false;
     if(reduced.matches){
-      track.classList.remove('scroll-unroll');
+      track.classList.remove('scroll-unroll','scroll-fit');
       shell.classList.remove('scroll-driven');return;
     }
     const viewport=window.innerHeight;
     const height=sheet.offsetHeight;
     const shellHeight=shell.offsetHeight;
-    const extra=Math.min(height*.58,viewport*.46);
-    const edge=viewport*.82;
-    const traveled=edge-track.getBoundingClientRect().top-upper.offsetHeight;
-    const revealed=height*Math.max(0,Math.min(1,traveled/(height+extra)));
+    const fits=supportsPin&&shellHeight<=viewport-64;
+    const extra=fits?Math.min(height*.45,viewport*.40):0;
+    const pinTop=fits?Math.max(20,(viewport-shellHeight)/2):0;
     track.style.setProperty('--extra-scroll',extra.toFixed(2)+'px');
-    track.style.setProperty('--sticky-top',Math.min(18,edge-shellHeight).toFixed(2)+'px');
-    shell.style.setProperty('--rolled-length',Math.max(0,height-revealed).toFixed(2)+'px');
+    track.style.setProperty('--sticky-top',pinTop.toFixed(2)+'px');
     track.classList.add('scroll-unroll');
+    track.classList.toggle('scroll-fit',fits);
+    const edge=viewport*(fits?.94:.98);
+    // On narrow screens, never hold the tall sheet at a negative top position.
+    // Its roller follows the viewport while the already revealed text scrolls normally.
+    const distance=fits
+      ?edge-track.getBoundingClientRect().top-upper.offsetHeight
+      :edge-sheet.getBoundingClientRect().top;
+    const fraction=Math.max(0,Math.min(1,distance/(height+extra)));
+    if(fraction>=.999)fullyOpened=true;
+    const rolled=fullyOpened?0:height*(1-fraction);
+    shell.style.setProperty('--rolled-length',Math.max(0,rolled).toFixed(2)+'px');
     shell.classList.add('scroll-driven');
+    // Once unrolled, do not hide any text on subsequent upward scrolling.
   }
   function schedule(){if(!pending){pending=true;requestAnimationFrame(draw);}}
   window.addEventListener('scroll',schedule,{passive:true});
