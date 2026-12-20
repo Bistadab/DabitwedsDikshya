@@ -27,17 +27,44 @@ $('musicToggle').onclick=()=>{if(weddingMusic.paused)startMusic();else weddingMu
 ['play','pause','ended','error'].forEach(name=>weddingMusic.addEventListener(name,updateMusicState));
 $('share').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Dabit weds Dikshya',text:'Join us in celebrating our wedding, January 15–16, 2027.',url:location.href});}else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);$('shareStatus').textContent=lang==='en'?'Invitation link copied.':'निमन्त्रणा लिंक प्रतिलिपि भयो।';}else{$('shareStatus').textContent=location.href;}}catch(e){if(e.name!=='AbortError')$('shareStatus').textContent=location.href;}};
 renderEvent();
-/* Open the unaltered, full photo in a keyboard-accessible gallery. */
-const memoryButtons=[...document.querySelectorAll('.memory-photo')];
+/* Swipeable single-photo carousel and full-screen photo viewer. */
+const memoryButtons=[...document.querySelectorAll('.memory-track .memory-photo')];
 const memoryDialog=$('memoryDialog');
-let memoryIndex=0;
-function showMemory(index){memoryIndex=(index+memoryButtons.length)%memoryButtons.length;const img=memoryButtons[memoryIndex].querySelector('img');$('memoryLarge').src=img.src;$('memoryLarge').alt=img.alt;$('memoryCount').textContent=(memoryIndex+1)+' / '+memoryButtons.length;}
+const memoryTrack=$('memoryTrack');
+let memoryIndex=0,galleryIndex=0,scrollPending=false;
+const reducedGallery=matchMedia('(prefers-reduced-motion: reduce)');
+function updateGallery(index){
+  galleryIndex=Math.max(0,Math.min(memoryButtons.length-1,index));
+  $('galleryCount').textContent=(galleryIndex+1)+' / '+memoryButtons.length;
+  $('galleryPrev').disabled=galleryIndex===0;$('galleryNext').disabled=galleryIndex===memoryButtons.length-1;
+  memoryButtons.forEach((button,i)=>button.tabIndex=i===galleryIndex?0:-1);
+}
+function goGallery(index,instant=false){
+  const next=Math.max(0,Math.min(memoryButtons.length-1,index));
+  memoryTrack.scrollTo({left:next*memoryTrack.clientWidth,behavior:instant||reducedGallery.matches?'instant':'smooth'});
+  updateGallery(next);
+}
+memoryTrack.addEventListener('scroll',()=>{if(!scrollPending){scrollPending=true;requestAnimationFrame(()=>{scrollPending=false;updateGallery(Math.round(memoryTrack.scrollLeft/Math.max(1,memoryTrack.clientWidth)));});}},{passive:true});
+$('galleryPrev').onclick=()=>goGallery(galleryIndex-1);
+$('galleryNext').onclick=()=>goGallery(galleryIndex+1);
+memoryTrack.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();goGallery(galleryIndex+(event.key==='ArrowLeft'?-1:1));}});
+window.addEventListener('resize',()=>goGallery(galleryIndex,true),{passive:true});
+function showMemory(index){
+  memoryIndex=(index+memoryButtons.length)%memoryButtons.length;
+  const img=memoryButtons[memoryIndex].querySelector('img');
+  $('memoryLarge').src=img.src;$('memoryLarge').alt=img.alt;
+  $('memoryCount').textContent=(memoryIndex+1)+' / '+memoryButtons.length;
+}
 memoryButtons.forEach((button,index)=>button.addEventListener('click',()=>{showMemory(index);memoryDialog.showModal();$('memoryClose').focus();}));
 $('memoryClose').onclick=()=>memoryDialog.close();
 $('memoryPrev').onclick=()=>showMemory(memoryIndex-1);$('memoryNext').onclick=()=>showMemory(memoryIndex+1);
+memoryDialog.addEventListener('close',()=>goGallery(memoryIndex,true));
 memoryDialog.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();showMemory(memoryIndex-1);}if(event.key==='ArrowRight'){event.preventDefault();showMemory(memoryIndex+1);}});
+let startX=0,startY=0;
+$('memoryLarge').addEventListener('touchstart',event=>{startX=event.changedTouches[0].clientX;startY=event.changedTouches[0].clientY;},{passive:true});
+$('memoryLarge').addEventListener('touchend',event=>{const dx=event.changedTouches[0].clientX-startX,dy=event.changedTouches[0].clientY-startY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3)showMemory(memoryIndex+(dx<0?1:-1));},{passive:true});
 memoryDialog.addEventListener('click',event=>{if(event.target===memoryDialog){const bounds=memoryDialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)memoryDialog.close();}});
-
+updateGallery(0);
 
 /* Scroll-linked parchment. Only pin the card when the entire card fits in the viewport. */
 (function initParchment(){
