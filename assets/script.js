@@ -66,7 +66,8 @@ $('memoryLarge').addEventListener('touchend',event=>{const dx=event.changedTouch
 memoryDialog.addEventListener('click',event=>{if(event.target===memoryDialog){const bounds=memoryDialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)memoryDialog.close();}});
 updateGallery(0);
 
-/* Scroll-linked parchment. Only pin the card when the entire card fits in the viewport. */
+/* Scroll-linked parchment: the leading edge sits above the viewport's bottom,
+   revealing a little less paper than each gesture scrolls on a tall screen. */
 (function initParchment(){
   const track=document.querySelector('.scroll-track');
   if(!track)return;
@@ -85,25 +86,31 @@ updateGallery(0);
     const viewport=window.innerHeight;
     const height=sheet.offsetHeight;
     const shellHeight=shell.offsetHeight;
-    const fits=supportsPin&&shellHeight<=viewport-64;
-    const extra=fits?Math.min(height*.45,viewport*.40):0;
-    const pinTop=fits?Math.max(20,(viewport-shellHeight)/2):0;
+    if(!height||!viewport)return;
+    // Pin only when the COMPLETE parchment fits with generous breathing space.
+    const fits=supportsPin&&shellHeight<=viewport-108;
+    const extra=fits?Math.max(100,Math.min(height*.38,viewport*.34)):0;
+    const pinTop=fits?Math.max(44,(viewport-shellHeight)/2):0;
     track.style.setProperty('--extra-scroll',extra.toFixed(2)+'px');
     track.style.setProperty('--sticky-top',pinTop.toFixed(2)+'px');
     track.classList.add('scroll-unroll');
     track.classList.toggle('scroll-fit',fits);
-    const edge=viewport*(fits?.94:.98);
-    // On narrow screens, never hold the tall sheet at a negative top position.
-    // Its roller follows the viewport while the already revealed text scrolls normally.
-    const distance=fits
-      ?edge-track.getBoundingClientRect().top-upper.offsetHeight
-      :edge-sheet.getBoundingClientRect().top;
-    const fraction=Math.max(0,Math.min(1,distance/(height+extra)));
+    // Wait until the rolled parchment reaches roughly three quarters of
+    // the screen. Keep the leading roller away from the bottom edge.
+    const startEdge=viewport*.74;
+    const start=startEdge-upper.offsetHeight;
+    const trackTop=track.getBoundingClientRect().top;
+    const sheetTop=sheet.getBoundingClientRect().top;
+    // Finish before a pinned card leaves its sticky travel. On tall phones,
+    // add a small amount of scroll travel so the paper unfurls more slowly.
+    const end=fits?pinTop-extra+Math.min(36,extra*.15):0;
+    const travel=fits?Math.max(1,start-end):height+Math.min(100,viewport*.13);
+    const distance=fits?start-trackTop:startEdge-sheetTop;
+    const fraction=Math.max(0,Math.min(1,distance/travel));
     if(fraction>=.999)fullyOpened=true;
     const rolled=fullyOpened?0:height*(1-fraction);
     shell.style.setProperty('--rolled-length',Math.max(0,rolled).toFixed(2)+'px');
     shell.classList.add('scroll-driven');
-    // Once unrolled, do not hide any text on subsequent upward scrolling.
   }
   function schedule(){if(!pending){pending=true;requestAnimationFrame(draw);}}
   window.addEventListener('scroll',schedule,{passive:true});
