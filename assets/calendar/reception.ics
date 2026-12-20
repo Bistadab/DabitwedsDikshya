@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Dabit and Dikshya//Wedding invitation//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:reception-2027@bistadab.github.io
+DTSTAMP:20261221T000000Z
+DTSTART:20270116T101500Z
+DTEND:20270116T131500Z
+SUMMARY:Dabit & Dikshya — Wedding Reception
+LOCATION:Panaroma Garden\, Bharatpur\, Nepal
+DESCRIPTION:Wedding reception (Preeti Bhoj) — 2 Magh 2083\, 4:00–7:00 P
+ M\, Nepal time.\nInvitation: https://bistadab.github.io/DabitwedsDikshya/
+URL:https://bistadab.github.io/DabitwedsDikshya/
+END:VEVENT
+END:VCALENDAR

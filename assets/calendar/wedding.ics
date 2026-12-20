@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Dabit and Dikshya//Wedding invitation//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:wedding-2027@bistadab.github.io
+DTSTAMP:20261221T000000Z
+DTSTART:20270115T061500Z
+SUMMARY:Dabit & Dikshya — Wedding Ceremony
+LOCATION:Galaxy Garden Resort\, Bharatpur\, Nepal
+DESCRIPTION:Wedding ceremony — 1 Magh 2083\, from 12:00 PM onwards (Nepal
+  time). No end time has been announced.\nInvitation: https://bistadab.gith
+ ub.io/DabitwedsDikshya/
+URL:https://bistadab.github.io/DabitwedsDikshya/
+END:VEVENT
+END:VCALENDAR
